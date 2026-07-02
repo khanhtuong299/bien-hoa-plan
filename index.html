@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch Trình Biên Hòa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background: #f5f0eb;
+            color: #1a1a1a;
+        }
+
+        /* ─── HERO ─── */
+        .hero {
+            background: linear-gradient(145deg, #c0392b 0%, #e74c3c 40%, #f39c12 80%, #f1c40f 100%);
+            padding: 64px 20px 56px;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse at 25% 50%, rgba(255,255,255,0.13) 0%, transparent 55%);
+        }
+        .hero-inner { position: relative; z-index: 1; }
+        .hero h1 { font-size: clamp(1.9rem, 5vw, 3rem); font-weight: 900; letter-spacing: -1px; text-shadow: 0 2px 12px rgba(0,0,0,0.25); }
+        .hero-sub { margin-top: 10px; font-size: 1.05rem; opacity: 0.9; }
+        .hero-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+        .hero-chip {
+            background: rgba(255,255,255,0.22);
+            border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 30px; padding: 5px 14px;
+            font-size: 0.82rem; font-weight: 600;
+        }
+
+        /* ─── STICKY NAV ─── */
+        .sticky-nav {
+            display: flex; background: white;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            position: sticky; top: 0; z-index: 100;
+            overflow-x: auto; scrollbar-width: none;
+        }
+        .sticky-nav::-webkit-scrollbar { display: none; }
+        .nav-btn {
+            flex: 0 0 auto; padding: 13px 16px;
+            font-size: 0.72rem; font-weight: 700;
+            text-align: center; text-decoration: none;
+            color: #999; border-bottom: 3px solid transparent;
+            transition: all 0.2s; white-space: nowrap;
+        }
+        .nav-btn:hover { color: #333; border-color: #ddd; }
+        .nav-btn .ni { display: block; font-size: 1.25rem; margin-bottom: 2px; }
+
+        /* ─── MAIN ─── */
+        .wrap { max-width: 980px; margin: 0 auto; padding: 36px 18px 60px; }
+
+        /* ─── SECTION ─── */
+        .sec { margin-bottom: 52px; scroll-margin-top: 58px; }
+        .sec-head {
+            display: flex; align-items: center; gap: 14px;
+            padding: 20px 26px; border-radius: 18px;
+            color: white; margin-bottom: 26px;
+            position: relative; overflow: hidden;
+        }
+        .sec-head::after {
+            content: '';
+            position: absolute; right: -16px; top: -16px;
+            width: 100px; height: 100px; border-radius: 50%;
+            background: rgba(255,255,255,0.12);
+        }
+        .sec-icon { font-size: 2rem; flex-shrink: 0; }
+        .sec-label { font-size: 0.68rem; font-weight: 600; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 2px; }
+        .sec-head h2 { font-size: 1.35rem; font-weight: 800; }
+
+        .h-lunch   { background: linear-gradient(135deg,#e67e22,#f39c12); }
+        .h-snack   { background: linear-gradient(135deg,#d4a017,#f1c40f); }
+        .h-snack, .h-snack .sec-label { color: #3d2b00 !important; }
+        .h-massage { background: linear-gradient(135deg,#8e44ad,#a55eea); }
+        .h-cafe    { background: linear-gradient(135deg,#27ae60,#2ecc71); }
+        .h-dinner  { background: linear-gradient(135deg,#c0392b,#e74c3c); }
+        .h-walk    { background: linear-gradient(135deg,#2980b9,#3498db); }
+
+        /* ─── GRID ─── */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 20px; }
+        .grid.sm { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+        /* ─── CARD ─── */
+        .card {
+            background: white; border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 10px 32px rgba(0,0,0,0.14); }
+        .card-body { padding: 18px 20px 16px; }
+        .card-body .emo { font-size: 1.9rem; margin-bottom: 8px; }
+        .card-body h3 { font-size: 1rem; font-weight: 800; margin-bottom: 5px; }
+        .card-body p { font-size: 0.855rem; color: #555; line-height: 1.6; }
+        .card-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+        .tag {
+            display: inline-block; background: #f0f0f0; color: #555;
+            border-radius: 30px; padding: 3px 11px;
+            font-size: 0.73rem; font-weight: 600;
+        }
+        .btn-tt {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 6px 13px; background: #010101; color: white;
+            border-radius: 30px; font-size: 0.77rem; font-weight: 700;
+            text-decoration: none; transition: background 0.2s;
+        }
+        .btn-tt::before { content: '▶'; font-size: 0.65rem; }
+        .btn-tt:hover { background: #333; }
+        .btn-fb {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 6px 13px; background: #1877F2; color: white;
+            border-radius: 30px; font-size: 0.77rem; font-weight: 700;
+            text-decoration: none; transition: background 0.2s;
+        }
+        .btn-fb::before { content: 'f'; font-weight: 900; }
+        .btn-fb:hover { background: #0d65d8; }
+
+        /* TikTok embed wrapper */
+        .embed {
+            border-top: 1px solid #f0f0f0;
+            background: #fafafa;
+        }
+        .embed blockquote.tiktok-embed {
+            margin: 0 !important;
+            max-width: 100% !important;
+            min-width: 100% !important;
+        }
+
+        /* ─── SIGNATURE BANNER ─── */
+        .sig-banner {
+            background: linear-gradient(135deg,#fff3e0,#ffe0b2);
+            border: 2px solid #f39c12;
+            border-radius: 18px; padding: 22px 24px;
+            margin-bottom: 22px;
+        }
+        .sig-badge {
+            display: inline-block; background: #f39c12; color: white;
+            border-radius: 20px; padding: 3px 12px;
+            font-size: 0.73rem; font-weight: 700; margin-bottom: 10px;
+        }
+        .sig-banner h3 { font-size: 1.1rem; font-weight: 800; color: #7d3c00; margin-bottom: 6px; }
+        .sig-banner p { font-size: 0.875rem; color: #6d4c1a; line-height: 1.7; }
+        .warn {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: white; border: 1.5px solid #f39c12;
+            border-radius: 10px; padding: 6px 12px;
+            font-size: 0.8rem; color: #8B5E00; font-weight: 600;
+            margin-top: 10px;
+        }
+        .sig-embed { margin-top: 18px; border-radius: 14px; overflow: hidden; }
+
+        /* ─── DESOL CARD ─── */
+        .desol-card {
+            background: white; border-radius: 16px;
+            padding: 24px 26px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .desol-card .emo { font-size: 2rem; margin-bottom: 10px; }
+        .desol-card h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 8px; }
+        .desol-card p { font-size: 0.875rem; color: #555; margin-bottom: 14px; }
+        .link-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        /* ─── WALK CARD ─── */
+        .walk-card { background: white; border-radius: 16px; padding: 24px 26px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .walk-card .emo { font-size: 2rem; margin-bottom: 10px; }
+        .walk-card h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 14px; }
+        .walk-list { list-style: none; margin-bottom: 16px; }
+        .walk-list li { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f5f5f5; font-size: 0.875rem; }
+        .walk-list li:last-child { border: none; }
+        .walk-embed { margin-top: 20px; border-radius: 14px; overflow: hidden; }
+
+        /* ─── DIVIDER ─── */
+        .divider { height: 1px; background: linear-gradient(to right, transparent, #ddd 30%, #ddd 70%, transparent); margin: 12px 0 48px; }
+
+        footer { text-align: center; padding: 28px; color: #aaa; font-size: 0.84rem; background: white; margin-top: 40px; }
+
+        @media (max-width: 640px) {
+            .grid { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 1.75rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══════ HERO ══════ -->
+<header class="hero">
+    <div class="hero-inner">
+        <div style="font-size:3rem;margin-bottom:14px;">🌴</div>
+        <h1>Lịch Trình Biên Hòa</h1>
+        <p class="hero-sub">Từ trưa đến tối · Ăn uống · Chill · Dạo bờ kè</p>
+        <div class="hero-chips">
+            <span class="hero-chip">☀️ Ăn Trưa</span>
+            <span class="hero-chip">🍡 Ăn Vặt</span>
+            <span class="hero-chip">💆 Massage</span>
+            <span class="hero-chip">☕ Cafe</span>
+            <span class="hero-chip">🌙 Ăn Tối</span>
+            <span class="hero-chip">🌊 Bờ Kè</span>
+        </div>
+    </div>
+</header>
+
+<!-- ══════ NAV ══════ -->
+<nav class="sticky-nav">
+    <a class="nav-btn" href="#lunch"><span class="ni">☀️</span>Ăn Trưa</a>
+    <a class="nav-btn" href="#snack"><span class="ni">🍡</span>Ăn Vặt</a>
+    <a class="nav-btn" href="#massage"><span class="ni">💆</span>Massage</a>
+    <a class="nav-btn" href="#cafe"><span class="ni">☕</span>Cafe</a>
+    <a class="nav-btn" href="#dinner"><span class="ni">🌙</span>Ăn Tối</a>
+    <a class="nav-btn" href="#walk"><span class="ni">🌊</span>Bờ Kè</a>
+</nav>
+
+<main class="wrap">
+
+<!-- ══════════════════════════════════════════
+     1. ĂN TRƯA
+══════════════════════════════════════════ -->
+<section class="sec" id="lunch">
+    <div class="sec-head h-lunch">
+        <span class="sec-icon">☀️</span>
+        <div>
+            <div class="sec-label">Buổi Trưa</div>
+            <h2>Ăn Trưa</h2>
+        </div>
+    </div>
+
+    <div class="grid">
+
+        <!-- Nakharat -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">🍜</div>
+                <h3>Nakharat Thai Restaurant</h3>
+                <p>Nhà hàng Thái chuẩn vị — chủ và đầu bếp người Thái, không gian đẹp, menu đa dạng từ Tom Yum đến Pad Thai độc đáo.</p>
+                <div class="card-foot">
+                    <span class="tag">Đồ Thái</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@haovacay/video/7350259723729456392" target="_blank">TikTok Review</a>
+                </div>
+            </div>
+            <div class="embed">
+                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@haovacay/video/7350259723729456392" data-video-id="7350259723729456392" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+            </div>
+        </div>
+
+        <!-- Lẩu Tôm 5 Ri -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">🦐</div>
+                <h3>Lẩu Tôm 5 Ri</h3>
+                <p>Trứ danh hơn 30 năm, trong hẻm nhưng lúc nào cũng đông. <strong>Nhớ order chạo tôm!</strong> Có cả phòng máy lạnh lẫn ngoài trời.</p>
+                <div class="card-foot">
+                    <span class="tag">Lẩu Tôm</span>
+                    <span class="tag">Chạo Tôm</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@lautom5ri_bienhoa/video/7257796742886722821" target="_blank">TikTok Review</a>
+                </div>
+            </div>
+            <div class="embed">
+                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@lautom5ri_bienhoa/video/7257796742886722821" data-video-id="7257796742886722821" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+            </div>
+        </div>
+
+        <!-- Matsuki -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">🍱</div>
+                <h3>Matsuki</h3>
+                <p>Nhà hàng Nhật Bản tại Biên Hòa — không gian ấm cúng kiểu izakaya, menu phong phú từ sushi đến mì ramen.</p>
+                <div class="card-foot">
+                    <span class="tag">Đồ Nhật</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@tranthanhhang24/video/7466400969786445074" target="_blank">TikTok – Nhật ở BH</a>
+                </div>
+            </div>
+            <div class="embed">
+                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@tranthanhhang24/video/7466400969786445074" data-video-id="7466400969786445074" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+            </div>
+        </div>
+
+        <!-- Cơm Nhà Túc -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">🍚</div>
+                <h3>Tiệm Ăn Nhà Túc</h3>
+                <p>Quán cơm kiểu Nhật mới mở tại Biên Hòa — mì xào hải sản, cơm chiên sốt xò, hoành thánh chiên, báo tử ốc gion. Mới mở, demo đón khách.</p>
+                <div class="card-foot">
+                    <span class="tag">Đồ Nhật</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@chamchamrevieww/video/7490542732646092039" target="_blank">TikTok Review</a>
+                </div>
+            </div>
+            <div class="embed">
+                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@chamchamrevieww/video/7490542732646092039" data-video-id="7490542732646092039" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+            </div>
+        </div>
+
+        <!-- Mongkok -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">🥟</div>
+                <h3>Mongkok</h3>
+                <p>Ẩm thực Trung Hoa giữa lòng Biên Hòa — dimsum, hải sản, không gian đặc trưng phong cách Hongkong.</p>
+                <div class="card-foot">
+                    <span class="tag">Đồ Trung</span>
+                    <span class="tag">Dimsum</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@mongkokvietnam/video/7634535817255374100" target="_blank">TikTok Review</a>
+                </div>
+            </div>
+            <div class="embed">
+                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@mongkokvietnam/video/7634535817255374100" data-video-id="7634535817255374100" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+            </div>
+        </div>
+
+        <!-- Lẩu Neo -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">🍲</div>
+                <h3>Neo Suki &amp; Shabu</h3>
+                <p>Lẩu suki và shabu phong cách Nhật — nước dùng đậm đà, thịt tươi, đa dạng topping. Có chi nhánh tại đường Võ Thị Sáu.</p>
+                <div class="card-foot">
+                    <span class="tag">Lẩu Suki</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@tranthanhhang24/video/7277203009329810689" target="_blank">TikTok Review</a>
+                </div>
+            </div>
+            <div class="embed">
+                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@tranthanhhang24/video/7277203009329810689" data-video-id="7277203009329810689" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+            </div>
+        </div>
+
+        <!-- Lẩu Tsusuki -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">🫕</div>
+                <h3>Lẩu Tsusuki</h3>
+                <p>Quán lẩu kiểu Nhật tại Biên Hòa — nước dùng thanh nhẹ, thực đơn phong phú, không gian chill.</p>
+                <div class="card-foot">
+                    <span class="tag">Lẩu Nhật</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/discover/l%E1%BA%A9u-neo-bi%C3%AAn-h%C3%B2a" target="_blank">TikTok – Lẩu BH</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pizzaria -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">🍕</div>
+                <h3>Pizzeria</h3>
+                <p>Tiệm pizza nằm ở 31 Đường N1, Thống Nhất — pizza vị gà và rong biển độc đáo, quán quen của người Biên Hòa.</p>
+                <div class="card-foot">
+                    <span class="tag">Pizza</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@dundunvivu/video/7243727724395744517" target="_blank">TikTok Review</a>
+                </div>
+            </div>
+            <div class="embed">
+                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@dundunvivu/video/7243727724395744517" data-video-id="7243727724395744517" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════
+     2. ĂN VẶT + SIGNATURE
+══════════════════════════════════════════ -->
+<section class="sec" id="snack">
+    <div class="sec-head h-snack">
+        <span class="sec-icon">🍡</span>
+        <div>
+            <div class="sec-label">Buổi Trưa</div>
+            <h2>Ăn Vặt &amp; Món Signature</h2>
+        </div>
+    </div>
+
+    <!-- SIGNATURE BANNER -->
+    <div class="sig-banner">
+        <span class="sig-badge">⭐ Signature Biên Hòa</span>
+        <h3>Chả Lụi Trấn Biên</h3>
+        <p>Món không thể bỏ qua khi đến Biên Hòa — chả thịt nướng xiên que chấm nước sốt đậu phộng đậm đà, đặc sản khu vực Trấn Biên.</p>
+        <div class="warn">⚠️ Đường đi tối khá vắng — nên đi cùng bạn/bồ!</div>
+        <div class="sig-embed">
+            <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@lancungchisally/video/7205571032642489626" data-video-id="7205571032642489626" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+        </div>
+    </div>
+
+    <div class="grid">
+
+        <!-- Hột Vịt Lộn Thu Hà -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">🥚</div>
+                <h3>Hột Vịt Lộn Thu Hà</h3>
+                <p>Quán trứng vịt lộn nổi tiếng nhất Biên Hòa — đông khách, vị chuẩn, không khí vỉa hè đặc trưng khu thành cổ.</p>
+                <div class="card-foot">
+                    <span class="tag">Ăn Vặt</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@nguyenchenno_/video/7459369838901759253" target="_blank">TikTok Review</a>
+                </div>
+            </div>
+            <div class="embed">
+                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@nguyenchenno_/video/7459369838901759253" data-video-id="7459369838901759253" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+            </div>
+        </div>
+
+        <!-- Bánh Mỳ Như Huệ -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">🥖</div>
+                <h3>Bánh Mỳ Như Huệ</h3>
+                <p>Bánh mỳ đặc biệt nổi tiếng Biên Hòa — nhân phong phú, vỏ giòn tan, hương vị riêng không nơi nào có.</p>
+                <div class="card-foot">
+                    <span class="tag">Ăn Vặt</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@tuiminhobienhoaxinchao/video/7187737664320326938" target="_blank">TikTok Review</a>
+                </div>
+            </div>
+            <div class="embed">
+                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@tuiminhobienhoaxinchao/video/7187737664320326938" data-video-id="7187737664320326938" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+            </div>
+        </div>
+
+        <!-- Hột Vịt Lộn Nướng Muối Ớt -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">🔥</div>
+                <h3>Hột Vịt Lộn Nướng Muối Ớt</h3>
+                <p>Đối diện trường Nguyễn Du — nướng than, rắc muối ớt cay xè, ăn xong là ghiền. Ăn vặt đặc trưng vỉa hè Biên Hòa.</p>
+                <div class="card-foot">
+                    <span class="tag">Ăn Vặt</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@nghuong395/photo/7539860169241595144" target="_blank">Xem TikTok</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cá Viên Chiên -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">🐟</div>
+                <h3>Cá Viên Chiên</h3>
+                <p>Trước cổng trường Trịnh Hoài Đức — cá viên chiên giòn chấm tương ớt, kinh điển không thể thiếu khi dạo Biên Hòa.</p>
+                <div class="card-foot">
+                    <span class="tag">Ăn Vặt</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@tranthanhhang24/video/7355424513883966737" target="_blank">TikTok – Ăn vặt BH</a>
+                </div>
+            </div>
+            <div class="embed">
+                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@tranthanhhang24/video/7355424513883966737" data-video-id="7355424513883966737" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════
+     3. MASSAGE
+══════════════════════════════════════════ -->
+<section class="sec" id="massage">
+    <div class="sec-head h-massage">
+        <span class="sec-icon">💆</span>
+        <div>
+            <div class="sec-label">Buổi Chiều</div>
+            <h2>Massage Thư Giãn</h2>
+        </div>
+    </div>
+
+    <div class="desol-card">
+        <div class="emo">💜</div>
+        <h3>De-Sol Spa &amp; Wellness</h3>
+        <p>Quán massage nổi tiếng tại Biên Hòa — liệu pháp chuông Himalaya, massage body kinh lạc, gội đầu dưỡng sinh với Nashi Argan. Địa chỉ: 23 đường D10, KDC Võ Thị Sáu, phường Thống Nhất. Hotline: 087.799.8686. Nên đặt lịch trước!</p>
+        <div class="link-row" style="margin-top:14px;">
+            <a class="btn-tt" href="https://www.tiktok.com/@de_solspa" target="_blank">TikTok @de_solspa</a>
+            <a class="btn-fb" href="https://www.facebook.com/profile.php?id=100090036187994" target="_blank">Facebook Page</a>
+        </div>
+    </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════
+     4. CAFE
+══════════════════════════════════════════ -->
+<section class="sec" id="cafe">
+    <div class="sec-head h-cafe">
+        <span class="sec-icon">☕</span>
+        <div>
+            <div class="sec-label">Buổi Chiều</div>
+            <h2>Đi Cafe</h2>
+        </div>
+    </div>
+
+    <div class="grid">
+
+        <!-- Hands' Roastery -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">☕</div>
+                <h3>Hands' Roastery</h3>
+                <p>Specialty coffee đang cực hot — không gian xịn xò, croissant và matcha siêu ngon. Địa chỉ: R315 D8, Khu Võ Thị Sáu, Trấn Biên. Có thể mặc áo dài đến chụp ảnh!</p>
+                <div class="card-foot">
+                    <span class="tag">Specialty Coffee</span>
+                    <span class="tag">Bánh Ngon</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@hinhtoan/video/7463344267277225224" target="_blank" style="background:#20bf6b;">TikTok Review</a>
+                </div>
+            </div>
+            <div class="embed">
+                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@hinhtoan/video/7463344267277225224" data-video-id="7463344267277225224" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+            </div>
+        </div>
+
+        <!-- Auguri -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">🌿</div>
+                <h3>Auguri Coffee Crafter</h3>
+                <p>View siêu đáng yêu, nhân viên thân thiện chụp ảnh giúp khách. Nước uống 7/10, decor xinh lắm. Địa chỉ: 2025/16 Nguyễn Ái Quốc, Trung Dũng.</p>
+                <div class="card-foot">
+                    <span class="tag">Artisan Coffee</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@tan_phong96/video/7547703304554450183" target="_blank" style="background:#20bf6b;">TikTok Review</a>
+                </div>
+            </div>
+            <div class="embed">
+                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@tan_phong96/video/7547703304554450183" data-video-id="7547703304554450183" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+            </div>
+        </div>
+
+        <!-- 1st Coffee -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">1️⃣</div>
+                <h3>1st Coffee</h3>
+                <p>Quán cafe view đẹp mới khai trương tại Biên Hòa, đang tạo xu hướng trên TikTok với không gian độc đáo và thức uống ấn tượng.</p>
+                <div class="card-foot">
+                    <span class="tag">Cafe</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@1st.coffeebh/video/7595850876942601490" target="_blank" style="background:#20bf6b;">TikTok Review</a>
+                </div>
+            </div>
+            <div class="embed">
+                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@1st.coffeebh/video/7595850876942601490" data-video-id="7595850876942601490" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+            </div>
+        </div>
+
+        <!-- 1 Góc -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">🪴</div>
+                <h3>1 Góc Cafe</h3>
+                <p>Quán cafe bình yên, 1 góc chill giữa lòng thành phố Biên Hòa — không gian xanh mát, phù hợp ngồi thư giãn buổi chiều.</p>
+                <div class="card-foot">
+                    <span class="tag">Cafe Chill</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@haovacay/video/7184822996748553498" target="_blank" style="background:#20bf6b;">TikTok Review</a>
+                </div>
+            </div>
+            <div class="embed">
+                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@haovacay/video/7184822996748553498" data-video-id="7184822996748553498" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+            </div>
+        </div>
+
+        <!-- Umami -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">🍵</div>
+                <h3>Umami Matcha</h3>
+                <p>Quán matcha Nhật mới toanh ở Biên Hòa — không gian bình yên, matcha chuẩn vị, đang hot trên TikTok với nhiều review tích cực.</p>
+                <div class="card-foot">
+                    <span class="tag">Matcha</span>
+                    <span class="tag">Cafe Nhật</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@tan_phong96/video/7599538516066012423" target="_blank" style="background:#20bf6b;">TikTok Review</a>
+                </div>
+            </div>
+            <div class="embed">
+                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@tan_phong96/video/7599538516066012423" data-video-id="7599538516066012423" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════
+     5. ĂN TỐI
+══════════════════════════════════════════ -->
+<section class="sec" id="dinner">
+    <div class="sec-head h-dinner">
+        <span class="sec-icon">🌙</span>
+        <div>
+            <div class="sec-label">Buổi Tối</div>
+            <h2>Ăn Tối</h2>
+        </div>
+    </div>
+
+    <div class="grid">
+
+        <!-- Lẩu Cá Đuối Nguyệt -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">🐠</div>
+                <h3>Lẩu Cá Đuối Nguyệt</h3>
+                <p>Không ra biển được thì xuống Biên Hòa ăn lẩu cá đuối — vị đậm đà, nước lẩu ngọt tự nhiên, đặc sản khó tìm nơi khác.</p>
+                <div class="card-foot">
+                    <span class="tag">Hải Sản</span>
+                    <span class="tag">Lẩu</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@chamchamrevieww/video/7468978092216749320" target="_blank" style="background:#c0392b;">TikTok Review</a>
+                </div>
+            </div>
+            <div class="embed">
+                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@chamchamrevieww/video/7468978092216749320" data-video-id="7468978092216749320" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+            </div>
+        </div>
+
+        <!-- Lẩu Cá Kèo Thanh Mai -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">🐡</div>
+                <h3>Lẩu Cá Kèo Thanh Mai</h3>
+                <p>Lẩu cá kèo đặc sản miền Tây giữa lòng Biên Hòa — cá tươi, nước lẩu chua ngọt, ăn kèm bông điên điển thơm lừng.</p>
+                <div class="card-foot">
+                    <span class="tag">Lẩu Cá</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@tieumanthaune/video/7101267739532201243" target="_blank" style="background:#c0392b;">TikTok Review</a>
+                </div>
+            </div>
+            <div class="embed">
+                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@tieumanthaune/video/7101267739532201243" data-video-id="7101267739532201243" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+            </div>
+        </div>
+
+        <!-- Gỏi Cá Tân Mai -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">🥗</div>
+                <h3>Gỏi Cá Tân Mai</h3>
+                <p>Đặc sản gỏi cá sống — cuốn với rau rừng, lá sung, đinh lăng và nước sốt chua ngọt từ thịt, gan, mỡ cá. Ăn là nhớ mãi. ~150k/phần.</p>
+                <div class="card-foot">
+                    <span class="tag">Đặc Sản</span>
+                    <span class="tag">Gỏi Cá</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@yennhi100420/video/7256758607344176389" target="_blank" style="background:#c0392b;">TikTok Review</a>
+                </div>
+            </div>
+            <div class="embed">
+                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@yennhi100420/video/7256758607344176389" data-video-id="7256758607344176389" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+            </div>
+        </div>
+
+        <!-- Bò Nướng Mỡ Chài Ba Sang -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">🥩</div>
+                <h3>Bò Nướng Mỡ Chài Ba Sang</h3>
+                <p>Bò bọc mỡ chài nướng than hoa tại bàn — mềm, béo, thơm nức. Cuốn bánh tráng với rau sống, chấm mắm nêm đặc biệt của quán.</p>
+                <div class="card-foot">
+                    <span class="tag">Bò Nướng</span>
+                    <span class="tag">Mỡ Chài</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@haovacay/video/7285702973722856711" target="_blank" style="background:#c0392b;">TikTok Review</a>
+                </div>
+            </div>
+            <div class="embed">
+                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@haovacay/video/7285702973722856711" data-video-id="7285702973722856711" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+            </div>
+        </div>
+
+        <!-- Bò Phô Mai 60 -->
+        <div class="card">
+            <div class="card-body">
+                <div class="emo">🧀</div>
+                <h3>Bò Nướng Phô Mai 60</h3>
+                <p>Bò nướng tảng chấm sốt phô mai hoặc trứng muối — xu hướng đang cực hot ở Biên Hòa. Tài khoản chính thức trên TikTok: @bonuongphomai60.vn</p>
+                <div class="card-foot">
+                    <span class="tag">Bò Phô Mai</span>
+                    <a class="btn-tt" href="https://www.tiktok.com/@bonuongphomai60.vn/video/7488681163104537861" target="_blank" style="background:#c0392b;">TikTok Review</a>
+                </div>
+            </div>
+            <div class="embed">
+                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@bonuongphomai60.vn/video/7488681163104537861" data-video-id="7488681163104537861" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════
+     6. DẠO BỜ KÈ
+══════════════════════════════════════════ -->
+<section class="sec" id="walk">
+    <div class="sec-head h-walk">
+        <span class="sec-icon">🌊</span>
+        <div>
+            <div class="sec-label">Buổi Tối</div>
+            <h2>Dạo Bờ Kè</h2>
+        </div>
+    </div>
+
+    <div class="walk-card">
+        <div class="emo">🌉</div>
+        <h3>Bờ Kè Hóa An – Sông Đồng Nai</h3>
+        <ul class="walk-list">
+            <li><span>📍</span><span><strong>Bờ kè cũ và bờ kè mới</strong> — cùng đường, hai bên cầu Hóa An.</span></li>
+            <li><span>🎉</span><span><strong>Bờ kè cũ đông vui hơn</strong> — nhiều hàng ăn vặt, người dạo mát, không khí sôi động về đêm.</span></li>
+            <li><span>🌿</span><span>Bờ kè mới hàng cây thẳng tắp, hoa bougainvillea, thích hợp đi bộ và chụp ảnh sống ảo.</span></li>
+            <li><span>🌙</span><span>Gió mát, cảnh sông Đồng Nai lung linh — điểm kết thúc hoàn hảo cho một ngày ở Biên Hòa.</span></li>
+        </ul>
+        <a class="btn-tt" href="https://www.tiktok.com/@tuiminhobienhoa/video/7330583650414677266" target="_blank" style="background:#2980b9;">TikTok – Khám Phá Bờ Kè BH</a>
+        <div class="walk-embed">
+            <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@tuiminhobienhoa/video/7330583650414677266" data-video-id="7330583650414677266" style="max-width:100%;min-width:100%;"><section></section></blockquote>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<footer>
+    🌴 Lịch Trình Biên Hòa &nbsp;·&nbsp; Chúc đi chơi vui vẻ! 🎉
+</footer>
+
+<script async src="https://www.tiktok.com/embed.js"></script>
+</body>
+</html>
